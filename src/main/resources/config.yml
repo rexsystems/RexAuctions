@@ -1,0 +1,314 @@
+config-version: 1
+
+# Messages and menu text use MiniMessage. Legacy & codes, &#RRGGBB and #RRGGBB also work.
+
+settings:
+  enabled: true
+  # How long a listing stays up. Examples: 48h, 2d 12h, 90m.
+  listing-duration: 48h
+  # Active listings per player. Give rexauctions.limit.<number> to raise it for a group.
+  default-listing-limit: 5
+  min-price: 1
+  max-price: 1000000000
+  # Percent taken from the seller's earnings when an item sells. The tax is paid to nobody.
+  sale-tax-percent: 5
+  # Charged to the seller when they list an item. Percent of the price, plus a flat amount.
+  listing-fee-percent: 0
+  listing-fee-flat: 0
+  # short shows 1.5K, 2M. full shows 1500, 2000000.
+  number-format: short
+  # How a price is shown everywhere. {amount} is the number.
+  price-format: "${amount}"
+  broadcast-new-listings: false
+  # Open the auction house again after a purchase instead of closing the menu.
+  return-after-purchase: true
+  # Append each sale, listing and cancel to plugins/RexAuctions/transactions.log
+  log-transactions: true
+  expire-check-seconds: 30
+  autosave-seconds: 120
+  blocked-worlds: []
+  blocked-gamemodes: [CREATIVE, SPECTATOR]
+  blacklisted-materials:
+    - BEDROCK
+    - BARRIER
+    - COMMAND_BLOCK
+    - CHAIN_COMMAND_BLOCK
+    - REPEATING_COMMAND_BLOCK
+    - COMMAND_BLOCK_MINECART
+    - STRUCTURE_BLOCK
+    - STRUCTURE_VOID
+    - JIGSAW
+    - LIGHT
+    - DEBUG_STICK
+    - KNOWLEDGE_BOOK
+
+# Browse filters, in the order the category button cycles through them.
+# items takes material names, globs like *_SWORD, or the tokens @all, @blocks and @edible.
+categories:
+  all:
+    name: "<white>All items"
+    material: CHEST
+    items: ["@all"]
+  blocks:
+    name: "<green>Blocks"
+    material: GRASS_BLOCK
+    items: ["@blocks"]
+  combat:
+    name: "<red>Combat"
+    material: DIAMOND_SWORD
+    items: ["*_SWORD", "*_HELMET", "*_CHESTPLATE", "*_LEGGINGS", "*_BOOTS", "BOW", "CROSSBOW", "TRIDENT", "MACE", "SHIELD", "*ARROW", "TOTEM_OF_UNDYING"]
+  tools:
+    name: "<aqua>Tools"
+    material: DIAMOND_PICKAXE
+    items: ["*_PICKAXE", "*_AXE", "*_SHOVEL", "*_HOE", "SHEARS", "FISHING_ROD", "FLINT_AND_STEEL", "BRUSH", "SPYGLASS", "ELYTRA"]
+  food:
+    name: "<gold>Food"
+    material: GOLDEN_CARROT
+    items: ["@edible"]
+  magic:
+    name: "<light_purple>Enchanting and potions"
+    material: ENCHANTED_BOOK
+    items: ["ENCHANTED_BOOK", "*POTION", "TIPPED_ARROW", "EXPERIENCE_BOTTLE", "BLAZE_ROD", "NETHER_WART", "ENDER_PEARL"]
+
+sort-names:
+  newest: "Newest first"
+  oldest: "Oldest first"
+  price-low: "Lowest price"
+  price-high: "Highest price"
+
+menus:
+  browse:
+    title: "<dark_gray>Auction House <gray>({page}/{pages})"
+    rows: 6
+    item-slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]
+    filler: BLACK_STAINED_GLASS_PANE
+    lore:
+      listing:
+        - ""
+        - "<dark_gray>▪ <gray>Price: <green>{price}"
+        - "<dark_gray>▪ <gray>Seller: <white>{seller}"
+        - "<dark_gray>▪ <gray>Expires in: <white>{time}"
+        - ""
+        - "<yellow>Click to buy"
+      own:
+        - ""
+        - "<dark_gray>▪ <gray>Price: <green>{price}"
+        - "<dark_gray>▪ <gray>Expires in: <white>{time}"
+        - ""
+        - "<aqua>This is your listing"
+      admin:
+        - "<red>Shift-right click to remove"
+    buttons:
+      previous:
+        slot: 45
+        material: ARROW
+        name: "<yellow>Previous page"
+        lore: ["<gray>Page {page} of {pages}"]
+      info:
+        slot: 46
+        material: BOOK
+        name: "<gold>Auction House"
+        lore:
+          - "<gray>Balance: <green>{balance}"
+          - "<gray>Listings: <white>{total}"
+          - ""
+          - "<gray>Sell the item in your hand:"
+          - "<white>/ah sell <price> [amount]"
+      sort:
+        slot: 47
+        material: HOPPER
+        name: "<gold>Sort"
+        lore: ["<gray>Now: <white>{sort}", "", "<yellow>Click to change"]
+      category:
+        slot: 48
+        material: CHEST
+        name: "<gold>Category"
+        lore: ["<gray>Now: {category}", "", "<yellow>Left click for next", "<yellow>Right click for previous"]
+      search:
+        slot: 49
+        material: OAK_SIGN
+        name: "<gold>Search"
+        lore: ["<gray>Now: <white>{search}", "<gray>Use <white>/ah search <text>", "", "<yellow>Click to clear"]
+      my-listings:
+        slot: 50
+        material: EMERALD
+        name: "<green>Your listings"
+        lore: ["<gray>Active: <white>{count}<gray>/<white>{limit}", "", "<yellow>Click to view"]
+      collection:
+        slot: 51
+        material: ENDER_CHEST
+        name: "<aqua>Collection box"
+        lore: ["<gray>Items waiting: <white>{count}", "<gray>Expired listings and items", "<gray>that did not fit go here.", "", "<yellow>Click to open"]
+      next:
+        slot: 53
+        material: ARROW
+        name: "<yellow>Next page"
+        lore: ["<gray>Page {page} of {pages}"]
+
+  my-listings:
+    title: "<dark_gray>Your listings <gray>({page}/{pages})"
+    rows: 4
+    item-slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+    filler: GRAY_STAINED_GLASS_PANE
+    lore:
+      listing:
+        - ""
+        - "<dark_gray>▪ <gray>Price: <green>{price}"
+        - "<dark_gray>▪ <gray>Expires in: <white>{time}"
+        - ""
+        - "<red>Click to cancel and get it back"
+    buttons:
+      previous:
+        slot: 27
+        material: ARROW
+        name: "<yellow>Previous page"
+        lore: []
+      back:
+        slot: 31
+        material: BARRIER
+        name: "<red>Back"
+        lore: ["<gray>Return to the auction house"]
+      next:
+        slot: 35
+        material: ARROW
+        name: "<yellow>Next page"
+        lore: []
+
+  collection:
+    title: "<dark_gray>Collection box <gray>({page}/{pages})"
+    rows: 4
+    item-slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+    filler: GRAY_STAINED_GLASS_PANE
+    lore:
+      item:
+        - ""
+        - "<gray>Waiting since <white>{time} <gray>ago"
+        - ""
+        - "<yellow>Click to claim"
+    buttons:
+      previous:
+        slot: 27
+        material: ARROW
+        name: "<yellow>Previous page"
+        lore: []
+      back:
+        slot: 30
+        material: BARRIER
+        name: "<red>Back"
+        lore: ["<gray>Return to the auction house"]
+      claim-all:
+        slot: 32
+        material: HOPPER
+        name: "<green>Claim all"
+        lore: ["<gray>Moves everything that fits", "<gray>into your inventory."]
+      next:
+        slot: 35
+        material: ARROW
+        name: "<yellow>Next page"
+        lore: []
+
+  confirm:
+    title: "<dark_gray>Buy for {price}?"
+    rows: 3
+    item-slots: [13]
+    filler: GRAY_STAINED_GLASS_PANE
+    lore:
+      item:
+        - ""
+        - "<dark_gray>▪ <gray>Price: <green>{price}"
+        - "<dark_gray>▪ <gray>Seller: <white>{seller}"
+        - "<dark_gray>▪ <gray>Your balance: <white>{balance}"
+    buttons:
+      confirm:
+        slot: 11
+        material: LIME_STAINED_GLASS_PANE
+        name: "<green><bold>Buy"
+        lore: ["<gray>Pay <green>{price}"]
+      cancel:
+        slot: 15
+        material: RED_STAINED_GLASS_PANE
+        name: "<red><bold>Cancel"
+        lore: ["<gray>Go back"]
+
+sounds:
+  open:
+    enabled: true
+    sound: "minecraft:block.chest.open"
+    volume: 0.6
+    pitch: 1.2
+  click:
+    enabled: true
+    sound: "minecraft:ui.button.click"
+    volume: 0.5
+    pitch: 1.0
+  sell:
+    enabled: true
+    sound: "minecraft:block.note_block.pling"
+    volume: 1.0
+    pitch: 1.4
+  buy:
+    enabled: true
+    sound: "minecraft:entity.player.levelup"
+    volume: 0.6
+    pitch: 1.4
+  sold:
+    enabled: true
+    sound: "minecraft:block.note_block.bell"
+    volume: 1.0
+    pitch: 1.2
+  error:
+    enabled: true
+    sound: "minecraft:block.note_block.bass"
+    volume: 1.0
+    pitch: 0.7
+
+messages:
+  prefix: "<gray>[<gold>Auctions</gold>]</gray> "
+  no-permission: "<prefix><red>You cannot do that."
+  players-only: "<prefix><red>Only a player can do that."
+  disabled: "<prefix><red>The auction house is closed."
+  reload: "<prefix><green>RexAuctions reloaded."
+  blocked-world: "<prefix><gray>The auction house cannot be used in this world."
+  blocked-gamemode: "<prefix><gray>The auction house cannot be used in this gamemode."
+  vault-missing: "<prefix><red>Vault has no economy, so nothing can be bought or sold."
+  sell-usage: "<prefix><gray>Use <white>/ah sell <price> [amount]<gray>."
+  sell-no-item: "<prefix><gray>Hold the item you want to sell."
+  sell-blacklisted: "<prefix><red>That item cannot be sold here."
+  sell-invalid-price: "<prefix><gray><white>{input} <gray>is not a valid price."
+  sell-price-low: "<prefix><gray>The lowest price is <white>{min}<gray>."
+  sell-price-high: "<prefix><gray>The highest price is <white>{max}<gray>."
+  sell-limit: "<prefix><gray>You already have <white>{limit} <gray>active listings."
+  sell-fee-failed: "<prefix><red>You need <white>{fee} <red>to pay the listing fee."
+  sell-success: "<prefix><gray>Listed <white>{item} <gray>for <green>{price}<gray>. It expires in {time}."
+  sell-success-fee: "<prefix><gray>Listing fee paid: <white>{fee}<gray>."
+  broadcast: "<prefix><white>{seller} <gray>listed <white>{item} <gray>for <green>{price}<gray>. <white>/ah"
+  buy-success: "<prefix><gray>You bought <white>{item} <gray>for <green>{price}<gray>."
+  buy-overflow: "<prefix><gray>Your inventory was full, so it went to your collection box. <white>/ah collect"
+  buy-gone: "<prefix><gray>That listing is no longer available."
+  buy-own: "<prefix><gray>You cannot buy your own listing."
+  buy-no-money: "<prefix><red>You need <white>{price} <red>to buy that."
+  sold: "<prefix><white>{buyer} <gray>bought your <white>{item}<gray>. You got <green>{earned}<gray>{tax_note}."
+  sold-tax-note: " after <white>{tax} <gray>tax"
+  sold-offline: "<prefix><gray>While you were away you sold <white>{count} <gray>item(s) for <green>{earned}<gray>."
+  collection-waiting: "<prefix><gray>You have <white>{count} <gray>item(s) in your collection box. <white>/ah collect"
+  expired: "<prefix><gray>Your <white>{item} <gray>listing expired. It is in your collection box."
+  cancelled: "<prefix><gray>Listing cancelled. <white>{item} <gray>is back with you."
+  cancelled-overflow: "<prefix><gray>Listing cancelled. Your inventory was full, so <white>{item} <gray>went to your collection box."
+  admin-removed: "<prefix><gray>Removed <white>{seller}<gray>'s listing. The item went to their collection box."
+  admin-removed-seller: "<prefix><gray>Staff removed your <white>{item} <gray>listing. It is in your collection box."
+  claimed: "<prefix><gray>Claimed <white>{item}<gray>."
+  claimed-all: "<prefix><gray>Claimed <white>{count} <gray>item(s)."
+  claim-full: "<prefix><gray>Your inventory is full."
+  collection-empty: "<prefix><gray>Your collection box is empty."
+  search-set: "<prefix><gray>Searching for <white>{search}<gray>."
+  search-usage: "<prefix><gray>Use <white>/ah search <text><gray>."
+  search-none: "none"
+  help-header: "<prefix><white>RexAuctions"
+
+help:
+  - "<gray>/ah <dark_gray>- <gray>open the auction house"
+  - "<gray>/ah sell <price> [amount] <dark_gray>- <gray>sell the item in your hand"
+  - "<gray>/ah search <text> <dark_gray>- <gray>search listings"
+  - "<gray>/ah listings <dark_gray>- <gray>your active listings"
+  - "<gray>/ah collect <dark_gray>- <gray>your collection box"
+  - "<gray>/ah reload <dark_gray>- <gray>reload the config"
