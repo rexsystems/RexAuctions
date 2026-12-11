@@ -11,9 +11,12 @@ import me.rexsystems.rexAuctions.listener.JoinListener;
 import me.rexsystems.rexAuctions.util.SchedulerUtils;
 import me.rexsystems.rexAuctions.util.VaultHook;
 import org.bukkit.command.PluginCommand;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class RexAuctions extends JavaPlugin {
+
+    private static final int BSTATS_PLUGIN_ID = 35998;
 
     private ConfigManager configManager;
     private AuctionManager auctions;
@@ -45,6 +48,7 @@ public final class RexAuctions extends JavaPlugin {
         if (VaultHook.economy() == null) {
             getLogger().warning("No Vault economy found yet. Buying and selling stay off until one is available.");
         }
+        new Metrics(this, BSTATS_PLUGIN_ID);
         getLogger().info("RexAuctions enabled.");
     }
 
