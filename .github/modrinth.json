@@ -1,0 +1,10 @@
+{
+  "title": "RexAuctions",
+  "slug": "rexauctions",
+  "summary": "Auction house for Paper, Purpur and Folia. Sell the item in your hand with one command, browse listings in a menu and buy with Vault money.",
+  "categories": [
+    "economy",
+    "social"
+  ],
+  "min_game_version": "1.21"
+}
