@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/icon.png" alt="RexAuctions logo" width="128">
+</p>
+
 # RexAuctions
 
 Auction house for Paper, Purpur, and Folia. Players sell the item in their hand with one command, browse everything for sale in a menu, and buy with Vault money. Expired listings and items that did not fit go to a collection box, so nothing is lost.
