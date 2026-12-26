@@ -1,0 +1,27 @@
+{
+  "name": "RexAuctions",
+  "repo": "rexsystems/RexAuctions",
+  "description": "Auction house with menus, collection box and Vault economy",
+  "category": "economy",
+  "keywords": [
+    "auction",
+    "ah",
+    "market",
+    "economy",
+    "vault"
+  ],
+  "tags": [
+    "SUPPORTS_FOLIA"
+  ],
+  "files": [
+    {
+      "glob": "target/*.jar",
+      "platforms": [
+        "PAPER"
+      ]
+    }
+  ],
+  "min_versions": {
+    "PAPER": "1.21"
+  }
+}
