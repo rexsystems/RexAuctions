@@ -35,15 +35,29 @@ jobs:
           print("authenticate:", s)
           tok = json.loads(body)["token"] if s == 200 else None
           if tok: print("::add-mask::" + tok)
-          for p in ["/api/v1/permissions"]:
-              s, body = req("GET", p, tok); print(p, s, body[:1500])
-          for doc in ["/v3/api-docs/public", "/v3/api-docs/internal", "/v3/api-docs"]:
-              s, body = req("GET", doc)
-              print("==", doc, s)
-              if s == 200:
-                  d = json.loads(body)
-                  for path, ops in sorted(d.get("paths", {}).items()):
-                      for m, op in ops.items():
-                          if any(w in path for w in ["project", "version", "page", "upload", "user", "channel"]) or m != "get":
-                              print(m.upper(), path, "|", op.get("summary", ""))
+          s, body = req("GET", "/api/internal/users/@me", tok); print("@me", s, body[:300])
+          name = None
+          try: name = json.loads(body).get("name")
+          except Exception: pass
+          print("user:", name)
+          if name:
+              for p in ["/api/internal/api-keys/possible-perms/" + name, "/api/internal/projects/possibleOwners", "/api/v1/projects?owner=" + name + "&limit=50"]:
+                  s, body = req("GET", p, tok); print(p, s, body[:1500])
+          s, body = req("GET", "/v3/api-docs/internal")
+          d = json.loads(body)
+          op = d["paths"]["/api/internal/projects/create"]["post"]
+          print(json.dumps(op)[:1500])
+          ref = op["requestBody"]["content"]
+          print(json.dumps(ref)[:500])
+          schemas = d["components"]["schemas"]
+          for n in ["NewProjectForm", "ProjectSettingsForm", "ProjectSettings", "ProjectLicense", "Link", "LinkSection"]:
+              if n in schemas: print(n, json.dumps(schemas[n])[:2000])
+          op2 = d["paths"]["/api/internal/projects/project/{slugOrId}/saveIcon"]["post"]
+          print("saveIcon", json.dumps(op2)[:800])
+          op3 = d["paths"]["/api/internal/projects/visibility/{projectId}/sendforapproval"]["post"]
+          print("sendforapproval", json.dumps(op3)[:600])
+          pub = json.loads(req("GET", "/v3/api-docs/public")[1])
+          for n in ["VersionUpload", "MultipartFileOrUrl", "PluginDependency"]:
+              if n in pub["components"]["schemas"]: print(n, json.dumps(pub["components"]["schemas"][n])[:1500])
+          s, body = req("GET", "/api/v1/platforms/PAPER/versions"); print("paper versions", s, body[:800])
           PY
